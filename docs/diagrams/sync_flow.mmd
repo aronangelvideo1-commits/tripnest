@@ -1,0 +1,13 @@
+flowchart TD
+  A(["User creates / edits / deletes a record"]) --> B["Write to SQLite: dirty = 1, updated_at = now<br/>(delete = tombstone, deleted = 1)<br/>UI refreshes instantly"]
+  B --> D{"Device online?"}
+  D -- No --> E["Stays in local queue<br/>Badge: Offline - N pending"]
+  E -. "connection restored" .-> F
+  D -- Yes --> F["SyncController.syncNow()"]
+  F --> G["PHASE 1 - PUSH dirty rows<br/>PUT /users/uid/collection/id.json<br/>or DELETE for tombstones<br/>(401 = refresh token, retry once)"]
+  G --> H{"Network error?"}
+  H -- Yes --> E
+  H -- No --> J["markClean / purge confirmed tombstones"]
+  J --> K["PHASE 2 - PULL<br/>GET /users/uid/collection.json"]
+  K --> L["MERGE (last-write-wins)<br/>new remote record: insert<br/>local dirty: keep local<br/>remote newer: overwrite<br/>clean local missing remotely: purge"]
+  L --> Q(["Revision bumped, Badge: Synced"])

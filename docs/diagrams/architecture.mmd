@@ -1,0 +1,15 @@
+flowchart TB
+  UI["<b>PRESENTATION LAYER</b> &nbsp; lib/features, lib/widgets<br/>Login / Register &nbsp;|&nbsp; Dashboard &nbsp;|&nbsp; Trip list, form, detail &nbsp;|&nbsp; Stop, Expense forms &nbsp;|&nbsp; Packing &nbsp;|&nbsp; Settings<br/>Custom widgets: BudgetRing, SyncBadge, TripCard, DateField"]:::ui
+  ST["<b>STATE MANAGEMENT LAYER</b> &nbsp; lib/providers (Riverpod)<br/>AuthController &nbsp;|&nbsp; TripsNotifier &nbsp;|&nbsp; ChildListNotifier (stops, expenses, packing)<br/>SyncController &nbsp;|&nbsp; isOnlineProvider &nbsp;|&nbsp; revisionProvider &nbsp;|&nbsp; dashboardProvider"]:::st
+  DM["<b>DATA LAYER</b> &nbsp; lib/data<br/>AuthRepository &nbsp;|&nbsp; RecordRepository&lt;T&gt; &nbsp;|&nbsp; TripRepository &nbsp;|&nbsp; SyncService<br/>Models: Trip, Stop, Expense, PackingItem"]:::dt
+  DS["<b>DATA SOURCES</b><br/>LocalStore (SQLite) &nbsp;|&nbsp; FirebaseAuthApi (REST) &nbsp;|&nbsp; RtdbApi (REST GET / PUT / DELETE)"]:::ds
+  CL["<b>FIREBASE CLOUD</b><br/>Firebase Authentication &nbsp;|&nbsp; Realtime Database /users/uid/..."]:::cl
+  UI -->|"watch / read"| ST
+  ST -->|"calls"| DM
+  DM -->|"read / write"| DS
+  DS -->|"HTTPS + JSON"| CL
+  classDef ui fill:#E0F2F1,stroke:#00796B,color:#00332E
+  classDef st fill:#FFF8E1,stroke:#F9A825,color:#4A3500
+  classDef dt fill:#E8EAF6,stroke:#3F51B5,color:#111B4A
+  classDef ds fill:#F3E5F5,stroke:#8E24AA,color:#3B0A4A
+  classDef cl fill:#FBE9E7,stroke:#E64A19,color:#4A1A08

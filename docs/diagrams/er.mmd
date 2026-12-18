@@ -1,0 +1,40 @@
+erDiagram
+  TRIP ||--o{ STOP : has
+  TRIP ||--o{ EXPENSE : has
+  TRIP ||--o{ PACKING_ITEM : has
+  TRIP {
+    string id PK
+    string name
+    string destination
+    string startDate
+    string endDate
+    double budget
+    string notes
+    int updatedAt
+  }
+  STOP {
+    string id PK
+    string tripId FK
+    string title
+    string location
+    int day
+    string time
+    string notes
+    int updatedAt
+  }
+  EXPENSE {
+    string id PK
+    string tripId FK
+    string title
+    string category
+    double amount
+    string date
+    int updatedAt
+  }
+  PACKING_ITEM {
+    string id PK
+    string tripId FK
+    string name
+    bool packed
+    int updatedAt
+  }

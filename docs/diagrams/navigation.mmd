@@ -1,0 +1,21 @@
+flowchart LR
+  L["Login"] <--> R["Register"]
+  L -->|"valid session"| H
+  subgraph H["Home shell (bottom navigation)"]
+    D["Dashboard"]
+    T["Trips list<br/>search + filter"]
+    S["Settings<br/>sync + sign out"]
+  end
+  D -->|"next trip"| TD
+  T -->|"FAB"| TF["Trip form<br/>create / edit"]
+  T -->|"tap card"| TD["Trip detail"]
+  TD -->|"edit"| TF
+  subgraph TABS["Trip detail tabs"]
+    I["Itinerary"]
+    E["Expenses"]
+    P["Packing"]
+  end
+  TD --> TABS
+  I --> SF["Stop form"]
+  E --> EF["Expense form"]
+  P --> PD["Add item dialog"]

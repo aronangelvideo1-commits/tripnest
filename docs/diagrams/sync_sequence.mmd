@@ -1,0 +1,28 @@
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant UI as Screen
+  participant N as Riverpod Notifier
+  participant R as RecordRepository
+  participant DB as SQLite
+  participant S as SyncService
+  participant API as RtdbApi
+  participant FB as Firebase RTDB
+  U->>UI: Save expense (airplane mode ON)
+  UI->>N: save(expense)
+  N->>R: save(expense)
+  R->>DB: upsert (dirty=1)
+  N-->>UI: revision++ -> list rebuilds
+  Note over UI: Badge shows "Offline - 1 pending"
+  U->>U: Turns Wi-Fi back on
+  N->>S: syncNow() (connectivity listener)
+  S->>DB: dirtyRows()
+  S->>API: put("expenses", id, data)
+  API->>FB: PUT /users/uid/expenses/id.json?auth=token
+  FB-->>API: 200 OK
+  S->>DB: markClean(id, updated_at)
+  S->>API: getCollection("expenses")
+  API->>FB: GET /users/uid/expenses.json
+  FB-->>API: JSON map
+  S->>DB: merge (last-write-wins)
+  N-->>UI: revision++ -> Badge "Synced"
